@@ -83,6 +83,16 @@ Set the bitwarden user as owner of the /opt/bitwarden directory:
 sudo chown -R bitwarden:bitwarden /opt/bitwarden
 ```
 
+### bitwarden으로 계정변경
+```bash
+sudo su - bitwarden
+```
+```bash
+cd /opt/bitwarden
+```
+설명대로 진행
+
+
 
 
 
