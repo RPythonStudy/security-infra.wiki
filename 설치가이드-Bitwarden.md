@@ -37,7 +37,7 @@
 - 외부 공개 시 `bitwarden.example.com` 형태의 DNS 세팅, 80/443 포트 오픈 권장
 
 ### 3.2. Docker, Docker Compose 설치
-
+예시
 ```bash
 sudo apt update
 sudo apt install -y docker.io
@@ -45,3 +45,46 @@ sudo systemctl enable --now docker
 sudo apt install -y docker-compose-plugin
 sudo docker --version
 sudo docker compose version
+```
+
+### 3.3. Bitwarden 전용 사용자 및 디렉토리 생성 (Best Practice)
+
+Bitwarden 공식 권장 방식에 따라,  
+서버에서 Bitwarden만을 위한 전용 사용자 계정과 디렉토리를 생성하면  
+보안 및 서비스 격리 측면에서 더 안전하게 운영할 수 있습니다.
+
+### 3.3.1. Bitwarden 사용자 생성
+
+```bash
+sudo adduser bitwarden
+```
+비밀번호는 강력하게 설정해야 합니다. 개발단계에서는 편의를 위해 모든 비밀번호를 예를 들어서 mustchangePW1234* 로 통일해서 진행할 수도 있습니다.
+```bash
+sudo passwd bitwarden
+```
+Create a docker group (if it doesn’t already exist):
+```bash
+sudo groupadd docker
+```
+Add the bitwarden user to the docker group:
+```bash
+sudo usermod -aG docker bitwarden
+```
+Create a bitwarden directory:
+```bash
+sudo mkdir /opt/bitwarden
+```
+Set permissions for the /opt/bitwarden directory:
+```bash
+sudo chmod -R 700 /opt/bitwarden
+```
+Set the bitwarden user as owner of the /opt/bitwarden directory:
+```bash
+sudo chown -R bitwarden:bitwarden /opt/bitwarden
+```
+
+
+
+
+
+ 
