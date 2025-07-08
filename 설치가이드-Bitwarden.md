@@ -1,11 +1,11 @@
-# Bitwarden 서버 Docker 설치/운영 가이드 (WSL2 Ubuntu 표준)
+### Bitwarden 서버 Docker 설치/운영 가이드 (WSL2 Ubuntu 표준)
 
-> 이 문서는 WSL2 Ubuntu 등 리눅스 환경에서 Bitwarden 서버를 Docker 기반으로 설치, 운영, 유지보수하는 방법을 정리합니다.  
+> 이 문서는 리눅스 환경에서 Bitwarden 서버를 Docker 기반으로 설치, 운영, 유지보수하는 방법을 정리합니다. (저는 WSL2에 설치해도 구동되었습니다).  
 > 원문 공식문서: [Bitwarden Install On-Premise Linux](https://bitwarden.com/help/install-on-premise-linux/)
 
 ---
 
-## 1. 사전 준비 (권장 사양)
+### 1. 사전 준비 (권장 사양)
 
 | 항목     | 최소              | 권장             |
 |----------|-------------------|------------------|
@@ -14,12 +14,10 @@
 | 저장공간 | 12GB              | 25GB             |
 | Docker   | Engine 26+, Compose (자동 포함) |
 
-> **Tip:** 가상환경/서버 호스팅시 DigitalOcean도 추천.  
-> WSL2에서도 원활히 동작합니다.
 
 ---
 
-## 2. 설치 요약 (Quick TL;DR)
+### 2. 설치 요약 (Quick TL;DR)
 
 1. 도메인 설정 및 80/443 포트 오픈(필요시)
 2. Docker, Docker Compose 설치
@@ -31,7 +29,7 @@
 
 ---
 
-## 3. 상세 설치 절차
+### 3. 상세 설치 절차
 
 ### 3.1. 도메인 및 포트 준비
 
