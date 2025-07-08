@@ -1,1 +1,5 @@
-Welcome to the security-infra wiki!
+### 목적
+보건의료정보를 분석하는 프로젝트 등에서 개인정보보호를 위해 필요한 인증/비밀번호관리/로그 등의 보안시스템 구축
+
+### 전체 아키텍처
+컨테이너 기반 멀티 서비스 구조 (ELK, Vault, Keycloak, LDAP, Bitwarden)
