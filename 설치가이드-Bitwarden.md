@@ -37,53 +37,76 @@
 - 공식 도메인 없이도 설치 가능(테스트시 localhost/내부IP)
 - 외부 공개 시 `bitwarden.example.com` 형태의 DNS 세팅, 80/443 포트 오픈 권장
 
-### 3.2. Docker, Docker Compose 설치
+#### 3.2. Docker, Docker Compose 설치
 기존의 설치된 것을 사용
 
-### 3.3. Bitwarden 전용 사용자 및 디렉토리 생성 (Best Practice)
+#### 3.3. Bitwarden 전용 사용자 및 디렉토리 생성 (Best Practice)
 
 Bitwarden 공식 권장 방식에 따라,  
 서버에서 Bitwarden만을 위한 전용 사용자 계정과 디렉토리를 생성하면  
 보안 및 서비스 격리 측면에서 더 안전하게 운영할 수 있습니다.
 
-### 3.3.1. Bitwarden 사용자 생성
+##### 3.3.1. Bitwarden 사용자 생성
 
 ```bash
 sudo adduser bitwarden
 ```
+#### 3.3.2. 비밀번호 생성
 비밀번호는 강력하게 설정해야 합니다. 개발단계에서는 편의를 위해 모든 비밀번호를 예를 들어서 mustchangePW1234* 로 통일해서 진행할 수도 있습니다.
 ```bash
 sudo passwd bitwarden
 ```
-Create a docker group (if it doesn’t already exist):
-```bash
-sudo groupadd docker
-```
-Add the bitwarden user to the docker group:
-```bash
-sudo usermod -aG docker bitwarden
-```
-Create a bitwarden directory:
+#### 3.3.3. Create a bitwarden directory:
 ```bash
 sudo mkdir /opt/bitwarden
 ```
-Set permissions for the /opt/bitwarden directory:
+#### 3.3.4. Set permissions for the /opt/bitwarden directory:
 ```bash
 sudo chmod -R 700 /opt/bitwarden
 ```
-Set the bitwarden user as owner of the /opt/bitwarden directory:
+#### 3.3.5. Set the bitwarden user as owner of the /opt/bitwarden directory:
 ```bash
 sudo chown -R bitwarden:bitwarden /opt/bitwarden
 ```
+### 3.4. 설치
 
-### bitwarden으로 계정변경
+#### 3.4.1. bitwarden으로 계정변경
 ```bash
 sudo su - bitwarden
 ```
+#### 3.4.2. 설치폴더로 이동
 ```bash
 cd /opt/bitwarden
 ```
-설명대로 진행
+#### 3.4.3. 설치파일 다운로드
+```bash
+curl -Lso bitwarden.sh "https://func.bitwarden.com/api/dl/?app=self-host&platform=linux" && chmod 700 bitwarden.sh
+```
+#### 3.4.4. 자동스크립트로 설치
+```bash
+./bitwarden.sh install
+```
+#### 3.4.5 installation id & key
+https://bitwarden.com/host/
+- Enter your installation key: 
+- Enter your installation key:
+
+#### 3.4.6. self-certificate
+Do you want to generate a self-signed SSL certificate? (y/n): Y
+
+### 3.5. 도커 컨테이너 실행
+```bash
+./bitwarden.sh start
+```
+### 3.6. 도커 컨테이너 종료
+```bash
+./bitwarden.sh stop
+```
+### 3.7. 도커 컨테이너 실행 검증
+- sudo 권한이 있는 개발자계정의 터니멀에서 아래의 명령을 수행해야 합니다. (공식 매뉴얼에서는 docker group에 bitwaarden 게정이 속하므로 `docker ps`가 가능하지만 저자는 docker group에 bitwarden 계정을 소속시키지 않았기 때문에 bitwarden 계정에서는 docker ps 실행되지 않기 때문입니다.)
+```bash
+sudo docker ps
+```
 
 
 
