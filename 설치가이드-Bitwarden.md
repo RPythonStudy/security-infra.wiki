@@ -86,6 +86,7 @@ curl -Lso bitwarden.sh "https://func.bitwarden.com/api/dl/?app=self-host&platfor
 ```bash
 ./bitwarden.sh install
 ```
+- database이름을 입력하라고 할 때 기본값인 vault는 이미 다른 컨테이너 이름이므로 bitwarden_db를 입력하도록 합니다.
 #### 3.4.5 installation id & key
 https://bitwarden.com/host/
 - Enter your installation key: 
