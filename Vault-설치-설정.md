@@ -1,2 +1,29 @@
 > 이 문서는 저자가 WSL2 Ubuntu에 vault server를 docker containder로 설치하는 방법을 정리한 것입니다. 
 > 프로젝트 폴더에 docker-compose 파일로 구현되었고, 마운트 폴더는 자동화스크립트로 구현되어 있습니다.
+
+### Vault CLI 설치
+> auto unseal 기능 구현에 필요
+> sudo 권한으로 설치하고 wsl2에는 vaultadmin/vaultop 2단계 계정체계를 구현
+
+#### 설치여부 확인
+```bahs
+vault --version
+```
+
+#### 설치 스크립트
+https://developer.hashicorp.com/vault/install?product=vault
+- 패키지 서명키(GPG key)를 다운로드
+```bash
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+```
+- apt 저장소 목록에 등록
+```bash
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?<=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+```
+- 설치
+```bash
+sudo apt update && sudo apt install vault
+```
+
+
+
