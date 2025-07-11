@@ -1,5 +1,5 @@
-> 이 문서는 저자가 WSL2 Ubuntu에 Bitwarden server를 docker containder로 설치하는 방법을 정리한 것입니다. 
-> Bitwarden 설치문서에는 WSL2 Ubuntu에 설치하는 방법이 별도 없었기 때문에 [Bitwarden Install On-Premise Linux](https://bitwarden.com/help/install-on-premise-linux/)를 참고하여 진행했습니.
+> 이 문서는 저자가 WSL2 Ubuntu에 Bitwarden server를 docker containder로 설치하는 방법을 정리한 것입니다.    
+> Bitwarden 설치문서에는 WSL2 Ubuntu에 설치하는 방법이 별도 없었기 때문에 [Bitwarden Install On-Premise Linux](https://bitwarden.com/help/install-on-premise-linux/)를 참고하여 진행했습니.   
 > 위 공식문서에서는 bitwarden 계정을 docker group에 속하도록 설정하라고 되어 있지만 저자는 이렇게 하지 않고 자동화 스크립트 시에 sudoers에 추가하는 방법을 사용하였습니다 (sudoers에 추가하는 것이 보안상 더 안전한 것으로 여겨지기 때문입니다.)
 
 ---
