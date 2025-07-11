@@ -1,4 +1,4 @@
-### Bitwarden 서버 Docker 설치/운영 가이드 (WSL2 Ubuntu 표준)
+### Bitwarden 서버 Docker 설치
 
 > 이 문서는 저자가 WSL2 Ubuntu에 Bitwarden server를 docker containder로 설치하는 방법을 정리한 것입니다. 
 > Bitwarden 설치문서에는 WSL2 Ubuntu에 설치하는 방법이 별도 없었기 때문에 [Bitwarden Install On-Premise Linux](https://bitwarden.com/help/install-on-premise-linux/)를 참고하여 진행했습니.
@@ -109,6 +109,14 @@ Do you want to generate a self-signed SSL certificate? (y/n): Y
 sudo docker ps
 ```
 
+
+### Bitwarden CLI 설치 설정
+
+https://bitwarden.com/help/cli/#config
+#### 서버와 연결
+```bash
+bw config server https://localhost
+```
 
 
 
