@@ -5,6 +5,8 @@
 ```bash
 winget install --interactive --exact dorssel.usbipd-win
 ```
+- 새로운 PowerShell
+
 USB 디바이스 나열
 ```bash
 usbipd list
