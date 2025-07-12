@@ -2,8 +2,8 @@
 > 프로젝트 폴더에 docker-compose 파일로 구현되었고, 마운트 폴더는 자동화스크립트로 구현되어 있습니다.
 
 ### Vault CLI 설치
-> auto unseal 기능 구현에 필요
-> sudo 권한으로 설치하고 wsl2에는 vaultadmin/vaultop 2단계 계정체계를 구현
+> auto unseal 기능 구현에 필요   
+> sudo 권한으로 설치하고 wsl2에는 vaultadmin/vaultop 2단계 계정체계를 구현   
 
 #### 설치여부 확인
 ```bahs
