@@ -2,6 +2,7 @@
 > Bitwarden 설치문서에는 WSL2 Ubuntu에 설치하는 방법이 별도 없었기 때문에 [Bitwarden Install On-Premise Linux](https://bitwarden.com/help/install-on-premise-linux/)를 참고하여 진행했습니.   
 > 위 공식문서에서는 bitwarden 계정을 docker group에 속하도록 설정하라고 되어 있지만 저자는 이렇게 하지 않고 자동화 스크립트 시에 sudoers에 추가하는 방법을 사용하였습니다 (sudoers에 추가하는 것이 보안상 더 안전한 것으로 여겨지기 때문입니다.)
 
+## server 설치
 
 ### 도메인 및 포트 준비
 * 공식 도메인 없이도 설치 가능(테스트시 localhost/내부IP)   
@@ -31,7 +32,7 @@ sudo chmod -R 700 /opt/bitwarden
 ```bash
 sudo chown -R bitwarden:bitwarden /opt/bitwarden
 ```
-### 설치
+### 설치준비
 - bitwarden으로 계정변경
 ```bash
 sudo su - bitwarden
@@ -44,14 +45,6 @@ cd /opt/bitwarden
 ```bash
 curl -Lso bitwarden.sh "https://func.bitwarden.com/api/dl/?app=self-host&platform=linux" && chmod 700 bitwarden.sh
 ```
-- 자동스크립트로 설치
-```bash
-./bitwarden.sh install
-```
-> - database name: 기본값인 vault는 이 프로젝트에서는 다른 컨테이너 이름이므로 bitwarden_db를 입력
-> - installation id & key
-> https://bitwarden.com/host/에서 발급받아 사용   
-> 입력하라는 email은 아무거나 가능   
 
 ### 사용자계정 오버라이드
 - 컨테이너의 birwarden의 소유가 root로 설정되어 있으므로 보안을 위해 로컬 bitwarden uid/gid와 일치시켜 소유권한을 축소해야 함   
@@ -97,7 +90,16 @@ sudo visudo -f /etc/sudoers.d/bitwarden-docker
 ```bash
 bitwarden ALL=(ALL) NOPASSWD: /usr/bin/docker, /opt/bitwarden/bitwarden.sh
 ```
-### 도커 컨테이너 실행
+### 설치
+
+- 자동스크립트로 설치
+```bash
+sudo ./bitwarden.sh install
+```
+> - database name: 기본값인 vault는 이 프로젝트에서는 다른 컨테이너 이름이므로 bitwarden_db를 입력
+> - installation id & key
+> https://bitwarden.com/host/에서 발급받아 사용   
+> 입력하라는 email은 아무거나 가능  
 
 ```bash
 sudo ./bitwarden.sh start
@@ -110,9 +112,16 @@ sudo docker exec -it bitwarden-web sh
 ```
 - shell 진입 후 id 명령으로 확인
 
+## CLI 설치 설정
+
+> 설치는 sudo로 운영은 bitwarden 계정으로
+
+### 설치확인
+```bash
+bw --version
+```
 
 
-### Bitwarden CLI 설치 설정
 
 https://bitwarden.com/help/cli/#config
 #### 서버와 연결
