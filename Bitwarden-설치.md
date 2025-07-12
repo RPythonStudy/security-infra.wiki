@@ -2,7 +2,6 @@
 > Bitwarden 설치문서에는 WSL2 Ubuntu에 설치하는 방법이 별도 없었기 때문에 [Bitwarden Install On-Premise Linux](https://bitwarden.com/help/install-on-premise-linux/)를 참고하여 진행했습니.   
 > 위 공식문서에서는 bitwarden 계정을 docker group에 속하도록 설정하라고 되어 있지만 저자는 이렇게 하지 않고 자동화 스크립트 시에 sudoers에 추가하는 방법을 사용하였습니다 (sudoers에 추가하는 것이 보안상 더 안전한 것으로 여겨지기 때문입니다.)
 
----
 
 ### 도메인 및 포트 준비
 * 공식 도메인 없이도 설치 가능(테스트시 localhost/내부IP)   
@@ -37,22 +36,22 @@ sudo chown -R bitwarden:bitwarden /opt/bitwarden
 ```bash
 sudo su - bitwarden
 ```
-### 설치폴더로 이동
+- 설치폴더로 이동
 ```bash
 cd /opt/bitwarden
 ```
-### 설치파일 다운로드
+- 설치파일 다운로드
 ```bash
 curl -Lso bitwarden.sh "https://func.bitwarden.com/api/dl/?app=self-host&platform=linux" && chmod 700 bitwarden.sh
 ```
-### 자동스크립트로 설치
+- 자동스크립트로 설치
 ```bash
 ./bitwarden.sh install
 ```
-- database name: 기본값인 vault는 이 프로젝트에서는 다른 컨테이너 이름이므로 bitwarden_db를 입력
-- installation id & key
-https://bitwarden.com/host/에서 발급받아 사용   
-입력하라는 email은 아무거나 가능   
+> - database name: 기본값인 vault는 이 프로젝트에서는 다른 컨테이너 이름이므로 bitwarden_db를 입력
+> - installation id & key
+> https://bitwarden.com/host/에서 발급받아 사용   
+> 입력하라는 email은 아무거나 가능   
 
 ### 사용자계정 오버라이드
 - 컨테이너의 birwarden의 소유가 root로 설정되어 있으므로 보안을 위해 로컬 bitwarden uid/gid와 일치시켜 소유권한을 축소해야 함   
@@ -79,6 +78,10 @@ services:
 ```
 - 개발자 계정에서 복사: bitwarden이 아직 sudoers에 등록되지 않은 상태
 ```bash
+su - ben
+```
+
+```bash
 sudo cp ~/projects/security-infra/templates/bitwarden/docker-compose.override.yml /opt/bitwarden/bwdata/docker/
 ```
 - 소유권 변경
@@ -86,20 +89,27 @@ sudo cp ~/projects/security-infra/templates/bitwarden/docker-compose.override.ym
 sudo chown bitwarden:bitwarden /opt/bitwarden/bwdata/docker/docker-compose.override.yml
 ```
 
-
+### sudoers 등록
+```bash
+sudo visudo -f /etc/sudoers.d/bitwarden-docker
+```
+- 아래의 코드 추가
+```bash
+bitwarden ALL=(ALL) NOPASSWD: /usr/bin/docker, /opt/bitwarden/bitwarden.sh
+```
 ### 도커 컨테이너 실행
+
 ```bash
-./bitwarden.sh start
+sudo ./bitwarden.sh start
 ```
-### 3.6. 도커 컨테이너 종료
+- 경고문이 나오지만 sudoers로 실행하면 나타나는 정상적인 경고문
+### 소유권확인
+-
 ```bash
-./bitwarden.sh stop
+sudo docker exec -it bitwarden-web sh
 ```
-### 3.7. 도커 컨테이너 실행 검증
-- sudo 권한이 있는 개발자계정의 터니멀에서 아래의 명령을 수행해야 합니다. (공식 매뉴얼에서는 docker group에 bitwaarden 게정이 속하므로 `docker ps`가 가능하지만 저자는 docker group에 bitwarden 계정을 소속시키지 않았기 때문에 bitwarden 계정에서는 docker ps 실행되지 않기 때문입니다.)
-```bash
-sudo docker ps
-```
+- shell 진입 후 id 명령으로 확인
+
 
 
 ### Bitwarden CLI 설치 설정
