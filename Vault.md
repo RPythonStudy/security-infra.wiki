@@ -1,16 +1,16 @@
 > 이 문서는 저자가 WSL2 Ubuntu에 vault server를 docker containder로 설치하는 방법을 정리한 것입니다. 
 > 프로젝트 폴더에 docker-compose 파일로 구현되었고, 마운트 폴더는 자동화스크립트로 구현되어 있습니다.
 
-### Vault CLI 설치
+# CLI
 > auto unseal 기능 구현에 필요   
 > sudo 권한으로 설치하고 wsl2에는 vaultadmin/vaultop 2단계 계정체계를 구현   
 
-#### 설치여부 확인
+## 설치여부 확인
 ```bahs
 vault --version
 ```
 
-#### 설치 스크립트
+## 설치 스크립트
 https://developer.hashicorp.com/vault/install?product=vault
 - 패키지 서명키(GPG key)를 다운로드
 ```bash
@@ -42,3 +42,131 @@ sudo mv vault /usr/local/bin/
 ```bahs
 vault --version
 ```
+
+# 2단계 계정 체계
+
+## vaultadmin
+```bash
+sudo adduser --disabled-password --gecos "" vaultadmin
+```
+uid:gid 1002:1002
+```bash
+sudo adduser --disabled-password --gecos "" vaultop
+```
+uid:gid 1003:1003
+
+
+## auto-unseal
+> - bitwarden/vault server들이 도커로 구동된 상태에서      
+> - init -> unseal 키를 bitwarden에 입력하는 것은 수동
+> - usb 마운트과정은 태스트가 되었으니 개발 단계에서는 /mnt/usb/암호화키를 저장하여 모사   
+> - 만약 vault가 unseal 상태라면 auto-unseal.py로 unseal 가능      
+
+## 가명화키 저장
+> vault가 unseal 상태일 때
+### 로그인
+```bash
+sudo docker exec -it vault vault login
+```
+### 저장경로설정
+```bash
+sudo docker exec -it vault vault secrets enable -path=pseudonymize kv-v2
+```
+### 가명화키 저장
+```bash
+sudo docker exec -it vault vault kv put pseudonymize/ff3 KEY="0123456789abcdef0123456789abcdef" TWEAK="abcdef12345678"
+```
+### 조회
+```bash
+sudo docker exec -it vault vault kv get pseudonymize/ff3
+```
+
+## AppRole 정책 생성
+```bash
+# pseudonymize 키/값(Read Only)만 접근 가능
+path "pseudonymize/data/ff3" {
+  capabilities = ["read"]
+}
+
+# KV v2 metadata도 조회 가능 (선택)
+path "pseudonymize/metadata/ff3" {
+  capabilities = ["read"]
+}
+```
+### 정책등록
+```bash
+VAULT_SKIP_VERIFY=true vault policy write pseudonymize-approle policies/pseudonymize-approle-policy.hcl
+```
+### 인증키복사
+```bash
+sudo cp ./docker/vault/certs/vault.crt /etc/ssl/certs/
+```
+### 활성화
+```bash
+vault auth enable approle
+```
+### 연결
+```bash
+vault write auth/approle/role/pseudonymize-role \
+    token_policies="pseudonymize-approle" \
+    token_ttl=10m \
+    token_max_ttl=1h
+```
+### id 발급
+```bash
+vault write auth/approle/role/pseudonymize-role \
+    token_policies="pseudonymize-approle" \
+    token_ttl=10m \
+    token_max_ttl=1h
+```
+
+### role_id 발급
+```bash
+sudo mkdir -p /etc/vault-agent
+vault read -field=role_id auth/approle/role/pseudonymize-role/role-id | sudo tee /etc/vault-agent/role_id > /dev/null
+```
+### secret_id 발급 (각 앱/에이전트별 1회용)
+```bash
+vault write -field=secret_id -f auth/approle/role/pseudonymize-role/secret-id | sudo tee /etc/vault-agent/secret_id > /dev/null
+```
+### 권한설정
+```bash
+sudo chmod 600 /etc/vault-agent/role_id /etc/vault-agent/secret_id
+sudo chown $(whoami):$(whoami) /etc/vault-agent/role_id /etc/vault-agent/secret_id
+```
+
+### 설정파일
+```bash
+pid_file = "/var/run/vault-agent.pid"
+
+auto_auth {
+  method "approle" {
+    mount_path = "auth/approle"
+    config = {
+      role_id_file_path = "/etc/vault-agent/role_id"
+      secret_id_file_path = "/etc/vault-agent/secret_id"
+    }
+  }
+
+  sink "file" {
+    config = {
+      path = "/etc/vault-agent/vault-token"
+      mode = 0600
+    }
+  }
+}
+
+vault {
+  address = "https://127.0.0.1:8200"
+  ca_cert = "/etc/ssl/certs/vault.crt"
+  # tls_skip_verify = false   # 신뢰할 수 없는 인증서라면 true, 아니면 false
+}
+```
+
+
+### vault-agent 실
+```bash
+sudo vault agent -config=/etc/vault-agent/vault-agent.hcl
+```
+
+
