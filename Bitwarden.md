@@ -24,7 +24,7 @@ sudo passwd bitwarden
 ```bash
 sudo mkdir /opt/bitwarden
 ```
-- permissions
+- permissions: breakglassadmin 접근이 필요하면 임시로 750으로 수정함.
 ```bash
 sudo chmod -R 700 /opt/bitwarden
 ```
