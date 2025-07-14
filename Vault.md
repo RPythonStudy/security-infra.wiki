@@ -1,6 +1,33 @@
 > 이 문서는 저자가 WSL2 Ubuntu에 vault server를 docker containder로 설치하는 방법을 정리한 것입니다. 
 > 프로젝트 폴더에 docker-compose 파일로 구현되었고, 마운트 폴더는 자동화스크립트로 구현되어 있습니다.
 
+# Server
+- docker 컨테이너의 vault uid/gid 100:100 변경이 되지 않고, host의ㅣuid 100은 시스템에서 사용하고 있어 Bitwarden 처럼 별도 계정을 만들지 않고 소유를 100:100으로 부여하여 진
+
+## docker-compose.yml
+```bash
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: vault
+    cap_add:
+      - IPC_LOCK
+    mem_limit: 640m
+    ports:
+      - "8200:8200"
+    environment:
+      # VAULT_LOCAL_CONFIG: '{ "storage": {"file": {"path": "/vault/file"}}, "listener": [ {"tcp": { "address": "0.0.0.0:8200", "tls_cert_file": "/vault/certs/vault.crt", "tls_key_file": "/vault/certs/vault.key"}} ], "default_lease_ttl": "168h", "max_lease_ttl": "720h", "ui": true }'
+      VAULT_API_ADDR: "https://vault:8200"
+      TZ: Asia/Seoul
+    volumes:
+      - ./docker/vault/file:/vault/file
+      - ./docker/vault/config:/vault/config
+      - ./docker/vault/certs:/vault/certs
+      - /etc/localtime:/etc/localtime:ro
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
+```
+- `VAULT_LOCAL_CONFIG`와 다른 설정에서 listener를 중복으로 설저앟면 8200이 점유되어 오류발생
+
 # CLI
 > auto unseal 기능 구현에 필요   
 > sudo 권한으로 설치하고 wsl2에는 vaultadmin/vaultop 2단계 계정체계를 구현   
